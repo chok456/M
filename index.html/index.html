@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BrowserQuest Reborn</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div id="game-wrap">
+  <canvas id="game" width="960" height="600"></canvas>
+
+  <!-- ===== TOP HUD ===== -->
+  <div id="top-hud">
+    <div id="player-info">
+      <div class="bar hp-bar"><div id="hp-fill" class="fill"></div><span id="hp-text" class="bar-text">HP</span></div>
+      <div class="bar mp-bar"><div id="mp-fill" class="fill"></div><span id="mp-text" class="bar-text">MP</span></div>
+      <div class="bar xp-bar"><div id="xp-fill" class="fill"></div><span id="xp-text" class="bar-text">EXP</span></div>
+    </div>
+    <div id="stat-badges">
+      <span id="lvl-badge" class="badge">Lv.1</span>
+      <span id="gold-badge" class="badge">💰 0</span>
+      <span id="killcount-badge" class="badge">☠ 0</span>
+    </div>
+  </div>
+
+  <!-- ===== MINIMAP ===== -->
+  <canvas id="minimap" width="150" height="150"></canvas>
+
+  <!-- ===== SKILL BAR (slots 1-4 filled in dynamically based on chosen class) ===== -->
+  <div id="skill-bar">
+    <button class="skill-btn" id="skill-1" data-slot="1">
+      <span class="skill-icon">?</span><span class="skill-key">1</span>
+      <span class="lock-icon hidden">🔒</span>
+      <div class="cooldown-veil" id="cd-slot1"></div>
+    </button>
+    <button class="skill-btn" id="skill-2" data-slot="2">
+      <span class="skill-icon">?</span><span class="skill-key">2</span>
+      <span class="lock-icon hidden">🔒</span>
+      <div class="cooldown-veil" id="cd-slot2"></div>
+    </button>
+    <button class="skill-btn" id="skill-3" data-slot="3">
+      <span class="skill-icon">?</span><span class="skill-key">3</span>
+      <span class="lock-icon hidden">🔒</span>
+      <div class="cooldown-veil" id="cd-slot3"></div>
+    </button>
+    <button class="skill-btn" id="skill-4" data-slot="4">
+      <span class="skill-icon">?</span><span class="skill-key">4</span>
+      <span class="lock-icon hidden">🔒</span>
+      <div class="cooldown-veil" id="cd-slot4"></div>
+    </button>
+    <button class="skill-btn" data-slot="mount" id="skill-5">
+      <span class="skill-icon">🐴</span><span class="skill-key">5</span>
+      <div class="cooldown-veil" id="cd-mount"></div>
+    </button>
+    <button class="skill-btn" id="skill-6" data-slot="ultimate">
+      <span class="skill-icon">✨</span><span class="skill-key">6</span>
+      <span class="lock-icon hidden">🔒</span>
+      <div class="cooldown-veil" id="cd-ultimate"></div>
+    </button>
+  </div>
+
+  <!-- ===== BOTTOM ACTION BUTTONS ===== -->
+  <div id="action-bar">
+    <button id="btn-inventory" class="action-btn">🎒 กระเป๋า</button>
+    <button id="btn-quest" class="action-btn">📜 เควส</button>
+    <button id="btn-shop" class="action-btn" disabled>🏪 ร้านค้า</button>
+    <button id="btn-mute" class="action-btn">🔊 เสียง</button>
+  </div>
+
+  <!-- ===== BOSS HP BAR (hidden unless in boss fight) ===== -->
+  <div id="boss-hud" class="hidden">
+    <div id="boss-name">Boss</div>
+    <div class="bar boss-bar"><div id="boss-fill" class="fill"></div></div>
+  </div>
+
+  <!-- ===== FLOATING COMBAT TEXT / TOASTS layer handled by canvas ===== -->
+  <div id="toast-box"></div>
+
+  <!-- ===== MODAL LAYER (only ONE overlay div, strict show/hide) ===== -->
+  <div id="modal-overlay" class="hidden">
+    <div id="modal-box">
+      <button id="modal-close">✕</button>
+      <div id="modal-content"></div>
+    </div>
+  </div>
+
+  <div id="hint-box">WASD/ลูกศร = เดิน | นักรบ/ซับพอร์ต: คลิกมอนสเตอร์ = โจมตี | เวทมนตร์/นักธนู: เล็งด้วยเมาส์แล้วคลิกเพื่อยิง | 1-6 = สกิล | เข้าใกล้ NPC เพื่อคุย</div>
+
+  <!-- ===== TITLE SCREEN ===== -->
+  <div id="screen-title" class="full-screen">
+    <div class="title-card">
+      <h1>⚔️ BrowserQuest <span>Reborn</span></h1>
+      <p class="subtitle">เกม MMORPG จำลอง — ผจญภัย ล่ามอนสเตอร์ ปราบบอส</p>
+      <button id="btn-start-game" class="big-btn">เริ่มเกม</button>
+      <p class="footnote">"ผู้เล่นอื่น" ที่เห็นเดินไปมาในเกมเป็นบอทจำลองเพื่อบรรยากาศเท่านั้น</p>
+    </div>
+  </div>
+
+  <!-- ===== CLASS SELECT SCREEN ===== -->
+  <div id="screen-classselect" class="full-screen hidden">
+    <div class="title-card wide">
+      <h2>เลือกสายอาชีพ</h2>
+      <div id="class-cards" class="class-cards"></div>
+    </div>
+  </div>
+
+  <!-- ===== DEATH SCREEN ===== -->
+  <div id="screen-death" class="full-screen hidden">
+    <div class="title-card death-card">
+      <h1 class="death-title">💀 เจ้าได้ล้มลง</h1>
+      <div id="death-stats"></div>
+      <button id="btn-respawn" class="big-btn">กลับสู่หน้าหลัก</button>
+    </div>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>

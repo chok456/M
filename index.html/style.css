@@ -1,0 +1,233 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #0a0a12;
+  font-family: 'Segoe UI', 'Tahoma', sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  color: #eee;
+  user-select: none;
+}
+
+#game-wrap {
+  position: relative;
+  width: 960px;
+  height: 600px;
+  border: 3px solid #4a3b2a;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 0 40px rgba(0,0,0,0.7);
+}
+
+#game { display: block; background: #1a2a1a; image-rendering: pixelated; cursor: crosshair; }
+
+/* ============ TOP HUD ============ */
+#top-hud {
+  position: absolute; top: 10px; left: 10px;
+  width: 260px;
+  background: rgba(10,10,20,0.55);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 8px;
+  padding: 8px 10px;
+  pointer-events: none;
+  z-index: 20;
+}
+.bar { position: relative; height: 16px; border-radius: 4px; background: #222; margin-bottom: 4px; overflow: hidden; border: 1px solid rgba(0,0,0,0.5); }
+.bar .fill { height: 100%; width: 100%; transition: width 0.25s ease; }
+.hp-bar .fill { background: linear-gradient(90deg,#e33,#a11); }
+.mp-bar .fill { background: linear-gradient(90deg,#39f,#06a); }
+.xp-bar .fill { background: linear-gradient(90deg,#fd0,#c90); }
+.bar-text { position: absolute; inset: 0; display:flex; align-items:center; justify-content:center; font-size: 10px; text-shadow: 1px 1px 1px #000; }
+
+#stat-badges { display: flex; gap: 6px; margin-top: 4px; }
+.badge { background: rgba(0,0,0,0.4); padding: 2px 8px; border-radius: 10px; font-size: 12px; border: 1px solid rgba(255,255,255,0.15); }
+
+/* ============ MINIMAP ============ */
+#minimap {
+  position: absolute; top: 10px; right: 10px;
+  border-radius: 6px; border: 2px solid rgba(255,255,255,0.25);
+  background: rgba(0,0,0,0.4);
+  z-index: 20;
+}
+
+/* ============ SKILL BAR ============ */
+#skill-bar {
+  position: absolute; bottom: 56px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 8px; z-index: 20;
+}
+.skill-btn {
+  position: relative;
+  width: 52px; height: 52px;
+  background: linear-gradient(160deg,#2a2a3a,#15151f);
+  border: 2px solid #5a5a72;
+  border-radius: 10px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.08s ease, border-color 0.15s ease;
+}
+.skill-btn:hover { border-color: #9d9dff; transform: translateY(-2px); }
+.skill-btn:active { transform: translateY(1px) scale(0.95); }
+.skill-btn.disabled-skill { opacity: 0.4; cursor: not-allowed; }
+.skill-icon { font-size: 22px; pointer-events: none; }
+.skill-key { position: absolute; bottom: 2px; right: 4px; font-size: 9px; color: #aaa; pointer-events: none; }
+.cooldown-veil {
+  position: absolute; inset: 0; border-radius: 8px;
+  background: rgba(0,0,0,0.72);
+  height: 100%;
+  transform-origin: bottom;
+  pointer-events: none;
+  transition: transform 0.1s linear;
+}
+
+/* ============ ACTION BAR ============ */
+#action-bar {
+  position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 8px; z-index: 20;
+}
+.action-btn {
+  background: rgba(20,20,30,0.75);
+  border: 1px solid rgba(255,255,255,0.2);
+  color: #eee;
+  padding: 7px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.action-btn:hover:not(:disabled) { background: rgba(90,90,140,0.6); }
+.action-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* ============ BOSS HUD ============ */
+#boss-hud {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+  width: 400px; z-index: 20; text-align: center;
+}
+#boss-name { font-size: 13px; text-shadow: 1px 1px 2px #000; margin-bottom: 2px; color: #ffb0b0; }
+.boss-bar { height: 14px; border: 1px solid #500; }
+.boss-bar .fill { background: linear-gradient(90deg,#f22,#800); }
+
+/* ============ TOASTS ============ */
+#toast-box {
+  position: absolute; top: 90px; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  z-index: 25; pointer-events: none;
+}
+.toast {
+  background: rgba(0,0,0,0.65); padding: 4px 12px; border-radius: 12px;
+  font-size: 12px; animation: fadeUp 1.8s ease forwards;
+}
+@keyframes fadeUp { 0%{opacity:0; transform:translateY(6px);} 15%{opacity:1; transform:translateY(0);} 80%{opacity:1;} 100%{opacity:0; transform:translateY(-8px);} }
+
+/* ============ MODAL (single overlay, strict toggle -> no more stuck black tab) ============ */
+#modal-overlay {
+  position: absolute; inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 50;
+}
+#modal-overlay.hidden { display: none !important; pointer-events: none; }
+
+#modal-box {
+  position: relative;
+  width: 460px; max-height: 480px; overflow-y: auto;
+  background: linear-gradient(160deg,#22222e,#141420);
+  border: 2px solid #6a5a3a;
+  border-radius: 10px;
+  padding: 16px;
+}
+#modal-close {
+  position: absolute; top: 8px; right: 10px;
+  background: rgba(255,255,255,0.08); border: none; color: #eee;
+  width: 26px; height: 26px; border-radius: 50%; cursor: pointer; font-size: 14px;
+}
+#modal-close:hover { background: rgba(255,80,80,0.5); }
+
+#modal-content h2 { margin-bottom: 10px; color: #ffd77a; }
+.shop-item, .quest-item, .inv-item {
+  display: flex; justify-content: space-between; align-items: center;
+  background: rgba(255,255,255,0.05);
+  padding: 8px 10px; border-radius: 6px; margin-bottom: 6px; font-size: 13px;
+}
+.shop-item button, .quest-item button {
+  background: #3a6a3a; border: none; color: #fff; padding: 4px 10px;
+  border-radius: 5px; cursor: pointer; font-size: 12px;
+}
+.shop-item button:disabled { background: #444; cursor: not-allowed; opacity: 0.6; }
+.shop-item button:hover:not(:disabled) { background: #4a8a4a; }
+.quest-item.done { border-left: 3px solid #4a8a4a; }
+.tab-row { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+.tab-btn { flex:1; min-width: 78px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); color:#ccc; padding:6px 4px; border-radius:6px; cursor:pointer; font-size:11px; }
+.tab-btn.active { background: #5a4a2a; color: #fff; }
+
+/* ============ HINT ============ */
+#hint-box {
+  position: absolute; bottom: 118px; left: 50%; transform: translateX(-50%);
+  font-size: 11px; color: rgba(255,255,255,0.6);
+  background: rgba(0,0,0,0.35); padding: 3px 10px; border-radius: 10px;
+  z-index: 20; white-space: nowrap;
+}
+
+.hidden { display: none !important; }
+
+/* ============ FULL SCREEN OVERLAYS (title / class-select / death) ============ */
+.full-screen {
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse at center, #1c1c2a 0%, #08080d 100%);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 100;
+}
+.full-screen.hidden { display: none !important; }
+
+.title-card {
+  text-align: center;
+  padding: 30px 40px;
+  max-width: 480px;
+}
+.title-card.wide { max-width: 780px; }
+.title-card h1 {
+  font-size: 34px; color: #ffd77a; text-shadow: 0 0 18px rgba(255,183,60,0.5);
+  margin-bottom: 6px;
+}
+.title-card h1 span { color: #ff7a5a; }
+.title-card h2 { font-size: 24px; color: #ffd77a; margin-bottom: 18px; }
+.subtitle { color: #bbb; margin-bottom: 26px; font-size: 14px; }
+.footnote { color: #666; font-size: 11px; margin-top: 18px; }
+
+.big-btn {
+  background: linear-gradient(160deg,#6a8a3a,#3a5a1a);
+  border: 2px solid #a0d060;
+  color: #fff; font-size: 16px; font-weight: bold;
+  padding: 12px 34px; border-radius: 10px; cursor: pointer;
+  box-shadow: 0 4px 0 rgba(0,0,0,0.4);
+  transition: transform 0.1s ease;
+}
+.big-btn:hover { transform: translateY(-2px); }
+.big-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0,0,0,0.4); }
+
+.class-cards { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
+.class-card {
+  width: 210px;
+  background: linear-gradient(160deg,#22222e,#141420);
+  border: 2px solid #4a4a5a;
+  border-radius: 12px;
+  padding: 16px 12px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.1s ease;
+}
+.class-card:hover { border-color: #ffd77a; transform: translateY(-3px); }
+.class-card .cls-icon { font-size: 40px; margin-bottom: 6px; }
+.class-card h3 { color: #ffd77a; font-size: 17px; margin-bottom: 6px; }
+.class-card p { color: #aaa; font-size: 12px; line-height: 1.5; margin-bottom: 10px; min-height: 55px; }
+.class-card .cls-stats { font-size: 11px; color: #8fdc8f; text-align: left; background: rgba(0,0,0,0.25); border-radius: 6px; padding: 6px 8px; }
+.class-card .cls-stats div { display:flex; justify-content: space-between; }
+.class-card .cls-skills { font-size: 11px; color: #999; margin-top: 8px; text-align: left; }
+
+.death-card { padding: 34px 40px; border: 2px solid #6a2a2a; border-radius: 14px; background: rgba(20,8,8,0.6); }
+.death-title { color: #ff6666; font-size: 30px; margin-bottom: 16px; text-shadow: 0 0 16px rgba(255,60,60,0.5); }
+#death-stats { color: #ddd; font-size: 14px; margin-bottom: 22px; line-height: 1.9; }
+#death-stats b { color: #ffd77a; }
+
+/* lock icon overlay on skill buttons */
+.lock-icon { position: absolute; top: -6px; right: -6px; font-size: 13px; background: #222; border-radius: 50%; padding: 1px 3px; z-index: 2; }
+.lock-icon.hidden { display: none; }
